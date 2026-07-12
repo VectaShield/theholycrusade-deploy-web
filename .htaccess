@@ -1,0 +1,109 @@
+# The Holy Crusade — Apache/LiteSpeed config for Hostinger
+# Serves the same clean URLs the old Wix site used (/ranks, /black-list, ...)
+# and recreates every redirect that existed in the Wix URL Redirect Manager.
+
+Options -Indexes
+
+RewriteEngine On
+
+# ── Old Wix redirects (external targets) ─────────────────────────────────────
+# 302 so targets can be changed without browsers caching them forever.
+RewriteRule ^apply$ https://forms.gle/B1eWKvzjnQ1h2H377 [R=302,L]
+RewriteRule ^BecomeGod$ "https://docs.google.com/spreadsheets/d/1akNRiTqoj4jfTWGbTYF94jVJYhRMcmHgaBuv8X-sjLs/edit?usp=sharing" [R=302,L,NE]
+RewriteRule ^certificate$ "https://drive.google.com/drive/folders/1T6vXs9hExU7-UpUJS9dZhwe9_hZ5dL9s?usp=sharing" [R=302,L,NE]
+RewriteRule ^guidelines/backupraidleader$ "https://docs.google.com/document/d/1XWB_KAeQysPPtKeJUbCPaPmvmsmZCCVCcwlicOL6kOg/edit?usp=sharing" [R=302,L,NE]
+RewriteRule ^guidelines/officer$ "https://docs.google.com/document/d/1EhFZSUgNuG5WXcMjLpoBRK34EOt0QbzgNngE_VrAlH0/edit?usp=sharing" [R=302,L,NE]
+RewriteRule ^guidelines/raidleader$ "https://docs.google.com/document/d/10vzudKquo_jN-hhsDeFecxfycE4aNfOEXS6-hqWfq8s/edit?usp=sharing" [R=302,L,NE]
+RewriteRule ^guidelines/recruiter$ "https://docs.google.com/document/d/1RnwUZ3zmrQxtyDkYD3BsfiN2BgV7BN5Jm4OY1h78NFE/edit?usp=sharing" [R=302,L,NE]
+RewriteRule ^map$ http://93.127.197.243:8123/ [R=302,L]
+RewriteRule ^monke$ https://www.youtube.com/watch?v=gWAjv_es2bo [R=302,L]
+RewriteRule ^officer$ https://forms.gle/m6saogvR2mtmo5vN8 [R=302,L]
+RewriteRule ^theme$ https://youtu.be/kdDebCGuX3o [R=302,L]
+
+# ── Clean URLs ───────────────────────────────────────────────────────────────
+# Redirect .html requests to the clean URL (keeps one canonical URL)
+RewriteCond %{THE_REQUEST} \s/([^.\s?]+)\.html[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L]
+
+# Serve /page from page.html when it exists
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+?)/?$ $1.html [L]
+
+# Old Wix aliases that should still work
+RewriteRule ^index$ website-index.html [L]
+RedirectMatch 301 ^/events$ /media
+
+# ── Error pages ──────────────────────────────────────────────────────────────
+ErrorDocument 404 /404.html
+ErrorDocument 500 /500.html
+ErrorDocument 503 /maintenance.html
+
+# ── Cache control ────────────────────────────────────────────────────────────
+# HTML revalidates every request. CSS and JS carry a ?v=<build stamp> that the
+# build script rewrites on every deploy, so they always bust. Images revalidate
+# (cheap 304) so swapping one shows up immediately. Fonts and the smoke video
+# never change and are heavy, so they get a long cache.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(html|htm)$">
+        Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+        Header set Pragma "no-cache"
+        Header set Expires "0"
+    </FilesMatch>
+
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "no-cache, must-revalidate"
+    </FilesMatch>
+
+    <FilesMatch "\.(txt|xml)$">
+        Header set Cache-Control "no-cache, must-revalidate"
+    </FilesMatch>
+
+    <FilesMatch "\.(jpg|jpeg|png|gif|webp|svg|ico)$">
+        Header set Cache-Control "no-cache, must-revalidate"
+    </FilesMatch>
+
+    <FilesMatch "\.(woff|woff2|mp4)$">
+        Header set Cache-Control "public, max-age=31536000"
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/html "access plus 0 seconds"
+    ExpiresByType text/css "access plus 0 seconds"
+    ExpiresByType application/javascript "access plus 0 seconds"
+    ExpiresByType image/jpeg "access plus 0 seconds"
+    ExpiresByType image/png "access plus 0 seconds"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType video/mp4 "access plus 1 year"
+</IfModule>
+
+# ── Security and privacy headers ─────────────────────────────────────────────
+<IfModule mod_headers.c>
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+    Header set X-Content-Type-Options "nosniff"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set Permissions-Policy "geolocation=(), microphone=(), camera=(), interest-cohort=()"
+    Header set X-XSS-Protection "0"
+</IfModule>
+
+# ── Compression ──────────────────────────────────────────────────────────────
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json image/svg+xml
+</IfModule>
+<IfModule mod_brotli.c>
+    AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/xml text/css text/javascript application/javascript application/json image/svg+xml
+</IfModule>
+
+# ─────────────────────────────────────────────────────────────
+# Maintenance mode: DISABLED by default. To enable, uncomment,
+# commit and push — every request except the maintenance page
+# and its assets returns 503 with the maintenance page as body.
+# ─────────────────────────────────────────────────────────────
+# <IfModule mod_rewrite.c>
+#     RewriteCond %{REQUEST_URI} !^/maintenance\.html$
+#     RewriteCond %{REQUEST_URI} !\.(css|js|jpg|jpeg|png|gif|webp|svg|ico|woff|woff2|mp4)$
+#     RewriteRule ^ /maintenance.html [R=503,L]
+#     Header always set Retry-After "3600"
+# </IfModule>
