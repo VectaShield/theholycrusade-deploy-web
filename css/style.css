@@ -1,0 +1,474 @@
+/* ============================================================
+   The Holy Crusade — site-wide stylesheet
+   Palette and typography ported from the original Wix site.
+   ============================================================ */
+
+/* ---- Fonts ---- */
+@font-face {
+  font-family: "LifeCraft";
+  src: url("../fonts/lifecraft.woff2") format("woff2"),
+       url("../fonts/lifecraft.woff") format("woff");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #080808;
+  --bg-panel: #141414;
+  --bg-card: #1b1b1b;
+  --text: #ffffff;
+  --text-muted: #bababa;
+  --accent: #ff8000;          /* legendary orange */
+  --border: #333333;
+  /* WoW item-quality colours used on the Rank Structure page */
+  --q-artifact: #e6cc80;
+  --q-legendary: #ff8000;
+  --q-epic: #a335ee;
+  --q-rare: #0070dd;
+  --q-uncommon: #1eff00;
+
+  --font-display: "LifeCraft", "Palatino Linotype", serif;
+  --font-head: "Oswald", "Arial Narrow", sans-serif;
+  --font-body: "Oswald", "Arial Narrow", sans-serif;   /* live site body is Oswald condensed */
+  --font-copy: "Raleway", "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: linear-gradient(rgba(8, 8, 8, .82), rgba(8, 8, 8, .82)),
+              url("../images/background.jpg") center top / cover fixed no-repeat var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 16.5px;
+  line-height: 1.55;
+}
+
+/* animated smoke background (same video the Wix site used) */
+.bg-video {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  z-index: -2;
+  pointer-events: none;
+}
+
+.bg-video-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 8, 8, .84);
+  z-index: -1;
+  pointer-events: none;
+}
+
+img { max-width: 100%; height: auto; }
+
+a { color: var(--accent); }
+a:hover { color: #ffa040; }
+
+h1, h2 { font-family: var(--font-display); font-weight: normal; letter-spacing: 1px; }
+h3, h4, h5 { font-family: var(--font-head); text-transform: uppercase; letter-spacing: 2px; }
+
+/* ---- Header ---- */
+.site-header {
+  text-align: center;
+  padding-top: 6px;
+}
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 4px 16px;
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-size: 30px;
+  color: var(--text);
+  text-decoration: none;
+  letter-spacing: 1px;
+}
+.brand:hover { color: var(--text); }
+
+.nav-divider {
+  display: block;
+  width: min(1100px, 96%);
+  height: 3px;
+  object-fit: cover;
+  margin: 0 auto;
+  opacity: .85;
+}
+
+.hero-logo { width: min(980px, 92vw); display: block; margin: 14px auto 0; }
+.hero-triangle { width: 56px; display: block; margin: 6px auto 0; filter: invert(1); opacity: .9; transform: rotate(180deg); }
+
+.main-nav {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0;
+  padding: 0;
+  margin: 0;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.main-nav a {
+  display: block;
+  color: var(--text);
+  text-decoration: none;
+  font-family: var(--font-head);
+  font-weight: 300;
+  letter-spacing: 1px;
+  font-size: 17px;
+  padding: 10px 22px;
+  transition: color .15s;
+}
+
+.main-nav a:hover, .main-nav a.active { color: var(--accent); }
+.main-nav > .nav-item > a.active { font-weight: 500; }
+
+/* dropdown */
+.nav-item { position: relative; }
+
+.nav-item .submenu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(5, 5, 5, .96);
+  border: 1px solid #777;
+  border-top: 2px solid var(--accent);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .8);
+  min-width: 210px;
+  padding: 6px 0;
+  z-index: 50;
+}
+
+.nav-item:hover .submenu,
+.nav-item:focus-within .submenu { display: block; }
+
+.submenu a { padding: 10px 18px; font-size: 15px; }
+.submenu a:hover { background: rgba(255, 255, 255, .08); }
+
+/* social icons in header */
+.social-bar {
+  display: flex;
+  gap: 10px;
+}
+
+.social-bar img { width: 30px; height: 30px; }
+
+/* mobile nav */
+.nav-toggle {
+  display: none;
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 22px;
+  padding: 4px 12px;
+  margin: 8px auto;
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .nav-toggle { display: block; }
+  .main-nav { display: none; flex-direction: column; }
+  .main-nav.open { display: flex; }
+  .nav-item .submenu { position: static; transform: none; border: none; }
+  .nav-item:hover .submenu { display: none; }
+  .nav-item.open .submenu { display: block; }
+  .social-bar { position: static; justify-content: center; margin: 8px 0; }
+}
+
+/* ---- Layout helpers ---- */
+.page { position: relative; }
+
+.container {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.section-title {
+  text-align: center;
+  font-size: clamp(34px, 6vw, 54px);
+  margin: 20px 0 10px;
+}
+
+.divider {
+  display: block;
+  margin: 10px auto 30px;
+  width: min(700px, 90%);
+}
+
+.text-center { text-align: center; }
+.accent { color: var(--accent); }
+.muted { color: var(--text-muted); }
+
+/* decorative side banners (desktop only) */
+.side-banner {
+  position: absolute;
+  top: 140px;
+  width: 100px;
+  display: none;
+}
+.side-banner.left { left: 12px; }
+.side-banner.right { right: 12px; }
+@media (min-width: 1240px) { .side-banner { display: block; } }
+
+/* ---- Cards (leadership, hub links, ranks…) ---- */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+  margin: 30px 0;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 24px;
+}
+
+.card h4 { margin-top: 0; color: var(--accent); }
+
+/* hub card — transparent bordered square; background image fades in on hover
+   (same behavior as the original Wix "Our Ranks" / "Index" pages) */
+a.hub-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  text-decoration: none;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  overflow: hidden;
+  text-align: center;
+}
+a.hub-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity .35s ease;
+  z-index: 0;
+}
+a.hub-card:hover img,
+a.hub-card:focus-visible img { opacity: 1; }
+a.hub-card .hub-card-body {
+  position: relative;
+  z-index: 1;
+  padding: 18px;
+  text-shadow: 0 1px 5px #000, 0 0 12px rgba(0, 0, 0, .8);
+}
+a.hub-card h3 {
+  margin: 0 0 8px;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 27px;
+  text-transform: none;
+  letter-spacing: 1px;
+}
+a.hub-card p { margin: 0; color: var(--text); font-size: 14.5px; font-weight: 500; }
+
+/* ---- Rank blocks (Rank Structure page) ---- */
+.rank-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  align-items: start;
+  margin: 30px 0;
+}
+
+.rank {
+  background: rgba(15, 12, 10, .82);
+  border: 1px solid #d8d8d8;
+  padding: 22px;
+  margin: 0;
+}
+
+/* whole card takes its rank's quality colour, like the original site */
+.rank.q-artifact  { color: var(--q-artifact); }
+.rank.q-legendary { color: var(--q-legendary); }
+.rank.q-epic      { color: var(--q-epic); }
+.rank.q-rare      { color: var(--q-rare); }
+.rank.q-uncommon  { color: var(--q-uncommon); }
+.rank.q-common    { color: #ffffff; }
+.rank .rank-desc, .rank h5 { color: inherit; }
+
+.rank-name {
+  font-family: var(--font-head);
+  text-transform: uppercase;
+  letter-spacing: 6px;
+  text-align: center;
+  font-size: clamp(24px, 4vw, 34px);
+  margin: 0 0 6px;
+  line-height: 1.25;
+}
+
+.rank-desc { text-align: center; max-width: 640px; margin: 0 auto 18px; }
+
+.rank h5 {
+  letter-spacing: 4px;
+  text-align: center;
+  padding-bottom: 6px;
+  margin: 22px 0 10px;
+  font-size: 17px;
+}
+
+.rank ul { margin: 0; padding-left: 22px; }
+.rank li { margin: 4px 0; }
+
+.rank .andor { text-align: center; color: var(--text-muted); font-style: italic; list-style: none; margin-left: -22px; }
+
+/* rank colour classes (WoW item quality) */
+.q-artifact  { color: var(--q-artifact); }
+.q-legendary { color: var(--q-legendary); }
+.q-epic      { color: var(--q-epic); }
+.q-rare      { color: var(--q-rare); }
+.q-uncommon  { color: var(--q-uncommon); }
+.q-common    { color: #ffffff; }
+
+/* ---- Officer entries (Leadership page) ---- */
+.officer-list { max-width: 640px; margin: 0 auto; }
+.officer {
+  padding: 10px 0;
+}
+.officer .field { margin: 2px 0; }
+.officer .field b { color: var(--accent); font-weight: 600; }
+
+/* ---- Buttons ---- */
+.btn {
+  display: inline-block;
+  background: #222629;            /* matches the live site's buttons exactly */
+  color: var(--text);
+  border: 1px solid #000;
+  font-family: var(--font-display);
+  font-size: 28px;
+  letter-spacing: 1px;
+  text-decoration: none;
+  padding: 12px 36px;
+  border-radius: 5px;
+  margin: 10px 6px;
+  vertical-align: middle;
+}
+.btn:hover { background: #2e3338; color: var(--text); }
+
+.btn-img { display: inline-block; margin: 10px 8px; }
+.btn-img img { height: 68px; width: auto; }
+
+/* ---- Achievements (Guild Highlights) ----
+   Each achievement = WoW-style banner image + description + holders, two per row. */
+.ach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 34px 46px;
+  margin: 30px 0 44px;
+  align-items: start;
+}
+.ach { text-align: center; }
+.ach img { width: min(430px, 100%); display: block; margin: 0 auto 10px; }
+.ach .desc { font-weight: 600; margin: 0 0 2px; }
+.ach .holders-label { font-weight: 600; margin: 0; }
+.ach .holders { margin: 0; }
+.ach .holders.none { font-style: italic; }
+.ach.full { grid-column: 1 / -1; }
+
+/* raid achievement screenshots (Warcraft Logs captures) */
+.raid-shot { width: min(760px, 100%); display: block; margin: 14px auto 34px; border: 1px solid var(--border); }
+
+/* ---- Black list entries ---- */
+.blacklist-entry {
+  background: var(--bg-card);
+  border: 1px solid #5a1a1a;
+  border-radius: 6px;
+  padding: 22px;
+  margin: 22px 0;
+}
+.blacklist-entry .field { margin: 3px 0; }
+.blacklist-entry .field b { color: #ea492e; }
+.blacklist-entry .reason { margin-top: 12px; color: var(--text-muted); }
+
+/* ---- Crafter sections (Guild Crafters) ---- */
+.crafter {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 22px;
+  margin: 22px 0;
+}
+.crafter .shop-name { color: var(--accent); font-style: italic; }
+.crafter table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 15px; }
+.crafter th, .crafter td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.crafter th { color: var(--accent); font-family: var(--font-head); letter-spacing: 1px; font-weight: 500; }
+
+/* ---- Events / calendar ---- */
+.calendar-wrap { position: relative; padding-top: 75%; margin: 24px 0; }
+.calendar-wrap iframe {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  border: 1px solid var(--border); border-radius: 4px; background: #fff;
+}
+
+/* ---- Two-column section (Raid Times | Applications) ---- */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px 60px;
+  margin: 26px 0 10px;
+}
+@media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+.col-title {
+  font-family: var(--font-head);
+  font-weight: 500;
+  font-size: 26px;
+  text-align: center;
+  letter-spacing: 1px;
+  margin: 6px 0 16px;
+}
+.raid-day { margin-bottom: 20px; }
+.strong { font-weight: 600; margin-bottom: 2px; }
+.raid-day p { margin: 0 0 8px; }
+.text-link { color: var(--text); text-decoration: underline; }
+.text-link:hover { color: var(--accent); }
+
+/* ---- Notice banner (under construction etc.) ---- */
+.notice {
+  border: 1px solid var(--accent);
+  background: rgba(255, 128, 0, .08);
+  border-radius: 6px;
+  padding: 18px 24px;
+  margin: 30px auto;
+  max-width: 720px;
+  text-align: center;
+}
+
+/* ---- Footer ---- */
+.site-footer {
+  margin-top: 60px;
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+.footer-emblem { width: min(530px, 80vw); display: block; margin: 0 auto 12px; }
+.footer-actions { margin: 22px 0 6px; }
+.footer-actions .btn-img img { height: 62px; }
