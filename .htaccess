@@ -6,6 +6,10 @@ Options -Indexes
 
 RewriteEngine On
 
+# ── Canonical host: www -> bare domain ───────────────────────────────────────
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+
 # ── Old Wix redirects (external targets) ─────────────────────────────────────
 # 302 so targets can be changed without browsers caching them forever.
 RewriteRule ^apply$ https://forms.gle/B1eWKvzjnQ1h2H377 [R=302,L]
@@ -81,7 +85,8 @@ ErrorDocument 503 /maintenance.html
 
 # ── Security and privacy headers ─────────────────────────────────────────────
 <IfModule mod_headers.c>
-    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+    # No includeSubDomains: Dynmap is served over plain HTTP at map.theholycrusade.com:8123
+    Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
     Header set X-Content-Type-Options "nosniff"
     Header set Referrer-Policy "strict-origin-when-cross-origin"
     Header set Permissions-Policy "geolocation=(), microphone=(), camera=(), interest-cohort=()"
